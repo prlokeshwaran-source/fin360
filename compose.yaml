@@ -1,0 +1,41 @@
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    command: ["mongod", "--replSet", "rs0", "--bind_ip_all"]
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          mongosh --quiet --eval
+          "try { rs.status().ok } catch (e) { rs.initiate({_id:'rs0',members:[{_id:0,host:'mongo:27017'}]}).ok }"
+      interval: 5s
+      timeout: 10s
+      retries: 20
+      start_period: 5s
+
+  app:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-8080}:8080"
+    environment:
+      MONGODB_URI: ${MONGODB_URI:-mongodb://mongo:27017/fin?replicaSet=rs0}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+      KYC_ENCRYPTION_KEY: ${KYC_ENCRYPTION_KEY:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      AWS_REGION: ${AWS_REGION:-us-east-1}
+      CASHFREE_CLIENT_ID: ${CASHFREE_CLIENT_ID:-}
+      CASHFREE_CLIENT_SECRET: ${CASHFREE_CLIENT_SECRET:-}
+      CASHFREE_WEBHOOK_SECRET: ${CASHFREE_WEBHOOK_SECRET:-}
+      CASHFREE_API_VERSION: ${CASHFREE_API_VERSION:-2025-01-01}
+      CASHFREE_SANDBOX_BASE_URL: ${CASHFREE_SANDBOX_BASE_URL:-https://sandbox.cashfree.com/pg}
+      CASHFREE_RETURN_URL: ${CASHFREE_RETURN_URL:-https://www.cashfree.com/devstudio/preview/pg/web/checkout?order_id=__ORDER_ID__}
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+volumes:
+  mongo_data:
