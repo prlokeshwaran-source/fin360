@@ -176,8 +176,7 @@ These routes require `EMPLOYEE` or `ADMIN`.
 | `GET` | `/api/employee/kyc` | — | All KYC document views |
 | `GET` | `/api/employee/kyc/{id}/document` | — | KYC file bytes |
 | `PATCH` | `/api/employee/kyc/{id}/decision` | See KYC decision | Updated KYC view |
-| `GET` | `/api/employee/loans` | — | Array of loan applications |
-| `PATCH` | `/api/employee/loans/{id}/decision` | See loan decision | Updated loan view |
+c| `PATCH` | `/api/employee/loans/{id}/decision` | See loan decision | Updated loan view |
 | `POST` | `/api/employee/accounts/{accountNumber}/deposits` | `{"amount":1000.00}` | Transaction object |
 | `GET` | `/api/employee/disputes` | — | Array of disputes |
 | `PATCH` | `/api/employee/disputes/{id}/decision` | See dispute decision | Updated dispute |
