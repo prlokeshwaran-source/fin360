@@ -47,11 +47,10 @@ public class AuthService {
 	public AuthResponse login(LoginRequest request) {
 		String email = normalizeEmail(request.email());
 		User user = users.findByEmail(email)
-				.filter(found -> found.isEnabled() && passwordEncoder.matches(request.password(), found.getPasswordHash()))
+				.filter(found -> found.isEnabled() && found.getRole() != User.Role.CUSTOMER
+						&& found.getPasswordHash() != null && passwordEncoder.matches(request.password(), found.getPasswordHash()))
 				.orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED,
 						"Invalid email or password"));
-		if (user.getRole() == User.Role.CUSTOMER && user.isFaceAuthEnabled())
-			throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Face sign-in is required for this account");
 		return response(user, "PASSWORD");
 	}
 
@@ -64,7 +63,7 @@ public class AuthService {
 		User refreshUser=users.findByEmail(old.getUserEmail()).filter(User::isEnabled)
 			.orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid or expired refresh token"));
 		String method = old.getAuthMethod() == null ? "PASSWORD" : old.getAuthMethod();
-		if (refreshUser.getRole() == User.Role.CUSTOMER && refreshUser.isFaceAuthEnabled() && !"FACE".equals(method))
+		if (refreshUser.getRole() == User.Role.CUSTOMER && (!refreshUser.isFaceAuthEnabled() || !"FACE".equals(method)))
 			throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Face sign-in is required for this account");
 		old.revoke();
 		refreshTokens.save(old);

@@ -78,6 +78,10 @@ public class AdminService {
 		return gemini.analyze("Analyze these pre-flagged banking transactions for fraud-monitoring triage. Summarize patterns, explain which signals deserve human review, and state limitations. Do not declare fraud as fact or recommend automatic account actions. Do not infer identity. Return concise plain text.", toJson(signals));
 	}
 	@Transactional(readOnly = true) public java.util.List<AuditEvent> auditEvents() { return audit.findAll(org.springframework.data.domain.Sort.by(org.springframework.data.domain.Sort.Direction.DESC, "createdAt")); }
+	@Transactional(readOnly = true) public java.util.List<AuditEvent> faceAuthEvents() {
+		return audit.findAll(org.springframework.data.domain.Sort.by(org.springframework.data.domain.Sort.Direction.DESC, "createdAt"))
+			.stream().filter(e -> e.getAction() != null && e.getAction().startsWith("FACE_AUTH_")).toList();
+	}
 	@Transactional(readOnly = true) public Report report() {
 		var allUsers = users.findAll(); var allAccounts = accounts.findAll();
 		return new Report(allUsers.size(), allUsers.stream().filter(u -> u.getRole() == User.Role.EMPLOYEE).count(),

@@ -38,4 +38,5 @@ public class AdminController {
 	@GetMapping("/reports/ai-summary") public Object aiSummary() { return admin.summarizeAuditActivity(); }
 	@GetMapping("/reports/audit") public Object audit(@AuthenticationPrincipal String actor) { admin.recordAuditView(actor); return admin.auditEvents(); }
 	@GetMapping("/audit") public Object auditLog(@AuthenticationPrincipal String actor) { admin.recordAuditView(actor); return admin.auditEvents(); }
+	@GetMapping("/face-auth-events") public Object faceAuthEvents() { return admin.faceAuthEvents(); }
 }

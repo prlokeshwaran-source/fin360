@@ -13,7 +13,7 @@ Authorization: Bearer <accessToken>
 Content-Type: application/json
 ```
 
-Roles are `CUSTOMER`, `EMPLOYEE`, and `ADMIN`. Admins can use employee endpoints. Registration creates a customer. An admin creates employee accounts at `/api/admin/users`.
+Roles are `CUSTOMER`, `EMPLOYEE`, and `ADMIN`. Admins can use employee endpoints. Public self-registration is disabled. Admins create customer and employee accounts at `/api/admin/users`. The initial admin is seeded at startup if absent. Defaults are `admin@fin.local` / `Admin@12345`; configure `ADMIN_EMAIL` and `ADMIN_DEFAULT_PASSWORD` before deployment.
 
 JSON timestamps are ISO-8601 UTC strings. IDs are MongoDB string IDs. Enums must match the uppercase values shown below. Errors use Spring's HTTP error response; common statuses are `400` invalid input, `401` missing/invalid authentication, `403` insufficient role, `404` missing resource, and `409` state conflict.
 
@@ -37,7 +37,7 @@ Request:
 {"email":"asha@example.com","password":"StrongPassword123"}
 ```
 
-Returns `200` and the authentication response. If an administrator enabled face sign-in for the customer, password-only sign-in is rejected; use the face flow below.
+Returns `200` and the authentication response for administrators and employees. Customer password sign-in is always rejected; customers must be enabled for face sign-in and use the face flow below.
 
 Authentication response:
 
@@ -168,6 +168,8 @@ KYC routes use `/api/kyc` and require `CUSTOMER`.
 Document types: `PASSPORT`, `NATIONAL_ID`, `DRIVERS_LICENSE`, `RESIDENCE_PERMIT`. Upload accepts JPEG/PNG images up to 5 MB. Initial verification status is `MANUAL_REVIEW`; OCR matching is advisory and an employee must make the verification decision.
 
 ## Employee APIs
+
+Administrators manage user roles and customer face sign-in through `/api/admin/users` and `/api/admin/users/{id}`. Face sign-in can be enabled only after employee-verified KYC. `GET /api/admin/face-auth-events` shows face challenge, success, and failure events for monitoring.
 
 These routes require `EMPLOYEE` or `ADMIN`.
 

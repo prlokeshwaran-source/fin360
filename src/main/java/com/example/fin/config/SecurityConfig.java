@@ -21,7 +21,7 @@ public class SecurityConfig {
 				.csrf(csrf -> csrf.disable())
 				.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 				.authorizeHttpRequests(auth -> auth
-						.requestMatchers("/api/auth/register", "/api/auth/login", "/api/auth/face/**").permitAll()
+						.requestMatchers("/api/auth/login", "/api/auth/face/**").permitAll()
 						.requestMatchers("/api/auth/refresh", "/api/auth/logout").permitAll()
 						.requestMatchers("/api/webhooks/cashfree").permitAll()
 						.requestMatchers("/api/admin/**").hasRole("ADMIN")
